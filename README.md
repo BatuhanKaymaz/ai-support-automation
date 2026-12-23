@@ -6,6 +6,13 @@ Gelen müşteri e-postalarını okuyan, MySQL'deki ürün ve fiyat listesine bak
 Gmail ─► Zapier ─► POST /ask ─► FastAPI ─► MySQL (ürün/fiyat) ─► Gemini ─► yanıt metni ─► Zapier ─► Gmail
 ```
 
+## Projenin amacı
+
+- **Tekrarlayan soruları otomatikleştirmek:** Müşteriler e-postayla çoğunlukla "bu ürün var mı, fiyatı ne?" diye sorar; bu yanıtların elle yazılması zaman alır.
+- **Doğru bilgiyle cevap:** Yanıt yapay zekânın tahminine değil, veritabanındaki güncel ürün ve fiyat listesine dayanır; ürün yoksa en yakın benzeri önerilir.
+- **Kod yazmadan e-posta entegrasyonu:** Gmail ve Zapier ile bağlanarak mevcut e-posta akışına dokunmadan çalışır.
+- **Öğrenme ve prototip:** LLM, veritabanı ve otomasyon araçlarını uçtan uca birleştiren çalışan bir örnek (proof of concept) olarak geliştirilmiştir.
+
 ## Teknoloji
 
 Python · FastAPI · MySQL (`mysql-connector-python`) · Google Gemini (`gemini-2.5-flash`, `google-genai`) · Zapier · Ngrok (yerel geliştirmede tünel)
