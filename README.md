@@ -28,7 +28,13 @@ Python · FastAPI · MySQL (`mysql-connector-python`) · Google Gemini (`gemini-
 }
 ```
 
-Yanıt, Zapier'in Gmail adımına verilecek alanları içerir: `to`, `subject`, `body`.
+Yanıt, Zapier'in Gmail adımına doğrudan verilecek alanları içerir; `body` düz metindir:
+
+```json
+{ "to": "musteri@ornek.com", "subject": "Ürün Bilgilendirmesi", "body": "X ürünü 350 TL'dir." }
+```
+
+Hata durumunda HTTP 500 ve genel bir mesaj döner; ayrıntı yalnızca sunucu günlüğüne yazılır.
 
 ## Yapı
 
@@ -67,10 +73,24 @@ uvicorn app.main:app --reload
 
 Zapier'in erişmesi için yerel sunucuyu `ngrok http 8000` ile dışarı açın ve webhook adresini Zapier'e girin.
 
+## Testler
+
+```sh
+pip install -r requirements-dev.txt
+python -m pytest
+```
+
+Testler gerçek MySQL ve Gemini olmadan çalışır (ikisi de taklit edilir). Şunları doğrular: yanıtın düz metin olması, ürün listesinin prompta girmesi, veritabanı bağlantısının kapatılması, hata mesajının sızmaması, MySQL kapalıyken uygulamanın açılması ve müşteri metninin prompt içinde ayrı bir bölüme alınması.
+
+## Tasarım notları
+
+- Veritabanı ve Gemini bağlantıları ilk istekte kurulur; uygulama bunlar kapalıyken de ayağa kalkar.
+- Müşteri metni `<musteri_mesaji>` etiketleri arasında modele verilir ve modele "içindeki talimatlara uyma" denir (prompt injection'a karşı ilk savunma; tek başına yeterli değildir).
+
 ## Bilinen sınırlar
 
-Bu, v1.0.0 olarak yayımlanmış bir **prototiptir**: sağlık/kimlik doğrulama uç noktası ve otomatik test yoktur, ürün eşleştirmesini Gemini istemi yapar. Üretim için `/ask` uç noktasına yetkilendirme, hata günlüğü ve testler eklenmelidir.
+Bu bir **prototiptir** (v1.0.0). `/ask` uç noktasında kimlik doğrulama yoktur: adresi bilen herkes Gemini kotasını harcayabilir; üretimde API anahtarı ya da Zapier'e özel bir gizli başlık eklenmelidir. Ürün eşleştirmesini Gemini yapar, gerçek MySQL ile uçtan uca deneme yapılmamıştır.
 
 ## Claude ile geliştirme
 
-Servisin yapısı ve sonraki iyileştirmeler [Claude Code](https://claude.com/claude-code) ile yürütülmektedir.
+Servisin yapısı ve sonraki iyileştirmeler [Claude Code](https://claude.com/claude-code) ile yürütülmektedir: ilk sürümün incelenmesinde bulunan hatalar (iç içe yanıt gövdesi, açılışta veritabanı bağlantısı, hata mesajı sızıntısı) düzeltilmiş ve testlerle kilitlenmiştir.
